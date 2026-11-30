@@ -386,8 +386,16 @@ NB_MODULE(ImageStreamIOWrap, m) {
       .def_ro("triggermode", &STREAM_PROC_TRACE::triggermode)
       .def_ro("pid_write", &STREAM_PROC_TRACE::procwrite_PID)
       .def_ro("trigger_inode", &STREAM_PROC_TRACE::trigger_inode)
-      .def_ro("ts_procstart", &STREAM_PROC_TRACE::ts_procstart)
-      .def_ro("ts_streamupdate", &STREAM_PROC_TRACE::ts_streamupdate)
+      .def_prop_ro("ts_procstart",
+                   [](const STREAM_PROC_TRACE &t) {
+                     return (double)t.ts_procstart.tv_sec +
+                            (double)t.ts_procstart.tv_nsec * 1e-9;
+                   })
+      .def_prop_ro("ts_streamupdate",
+                   [](const STREAM_PROC_TRACE &t) {
+                     return (double)t.ts_streamupdate.tv_sec +
+                            (double)t.ts_streamupdate.tv_nsec * 1e-9;
+                   })
       .def_ro("trigger_semindex", &STREAM_PROC_TRACE::trigsemindex)
       .def_ro("trigger_status", &STREAM_PROC_TRACE::triggerstatus)
       .def_ro("cnt0", &STREAM_PROC_TRACE::cnt0);
@@ -518,7 +526,18 @@ NB_MODULE(ImageStreamIOWrap, m) {
       .def_ro("used", &IMAGE::used)
       .def_ro("memsize", &IMAGE::memsize)
       .def_ro("md", &IMAGE::md)
-      .def_ro("streamproctrace0", &IMAGE::streamproctrace)
+      .def_prop_ro(
+          "streamproctrace",
+          [](const IMAGE &img) {
+            if (img.streamproctrace == nullptr || img.md == nullptr) {
+              throw std::runtime_error("image not initialized");
+            }
+            // Copies of all NBproctrace entries; PID 0 marks an unused entry
+            return std::vector<STREAM_PROC_TRACE>(
+                img.streamproctrace,
+                img.streamproctrace + img.md->NBproctrace);
+          },
+          "Full list of Proc_trace entries (copies); pid_write == 0 means unused")
       .def_prop_ro(
           "shape",
           [](const IMAGE &img) {

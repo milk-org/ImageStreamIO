@@ -392,14 +392,13 @@ typedef struct
 typedef struct
 {
     int             triggermode;
-    pid_t
-    procwrite_PID;        /**< PID of process writing stream. 0 if no entry*/
+    pid_t           procwrite_PID;        /**< writer PID. 0 if no entry*/
     ino_t           trigger_inode;        /**< trigger stream inode */
     struct timespec ts_procstart;         /**< timestamp process triggered */
     struct timespec ts_streamupdate;      /**< timestamp write this stream */
-    int             trigsemindex;         /**< trigger semaphore */
-    int             triggerstatus;
-    uint64_t cnt0;        /**< trigger stream cnt0 value at trigger */
+    int             trigsemindex;         /**< trigger semaphore index */
+    int             triggerstatus;        /**< trigger status */  
+    uint64_t        cnt0;                 /**<  parent stream cnt0 at trigger */
 } STREAM_PROC_TRACE;
 
 
